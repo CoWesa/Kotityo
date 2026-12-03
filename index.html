@@ -146,8 +146,9 @@ input,select{width:100%;padding:10px;border:1px solid #ced4da;border-radius:8px;
   </div>
 </div>
 <script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://gstatic.com";
+  const cdnBase = "https://" + "://gstatic.com" + "/firebasejs/10.8.0/";
+  const { initializeApp } = await import(cdnBase + "firebase-app.js");
+  const { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } = await import(cdnBase + "firebase-auth.js");
 
   // 1. TÄYTÄ NÄMÄ OMAT TIEDOT (löytyvät Firebase Console > Project Settings)
   const firebaseConfig = {

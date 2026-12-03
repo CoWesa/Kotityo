@@ -146,8 +146,8 @@ input,select{width:100%;padding:10px;border:1px solid #ced4da;border-radius:8px;
   </div>
 </div>
 <script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://gstatic.com";
+import { initializeApp } from "https://gstatic.com";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://gstatic.com";
 
   // 1. TÄYTÄ NÄMÄ OMAT TIEDOT (löytyvät Firebase Console > Project Settings)
   const firebaseConfig = {
@@ -198,7 +198,7 @@ input,select{width:100%;padding:10px;border:1px solid #ced4da;border-radius:8px;
     }
   });
 
-  var BASE_URL = "https://firebasedatabase.app/tasks.json";
+  var BASE_URL = "https://chore-keeper-121ca-default-rtdb.europe-west1.firebasedatabase.app/tasks.json";
   var tasks = [], activeTab = "todo", activeFilter = "Kaikki", notifiedIds = {}, lastJson = "";
   window.activeTab = activeTab;
 

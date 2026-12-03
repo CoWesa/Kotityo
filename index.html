@@ -354,6 +354,10 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signO
     });
   }
 
+  1. { (noin rivillä 350).
+2. Maalaa hiirellä kaikki rivit siitä eteenpäin aina tiedoston viimeiselle riville (</html>) asti ja poista ne.
+3. Liitä tilalle alla oleva täysin tarkistettu ja ehjä loppuosa (jossa jokainen sulku on tarkistettu):
+javascript
   function initApp() {
     if ("Notification" in window && Notification.permission === "granted") {
       document.getElementById("notifBtn").textContent = "🔔 Päällä";
@@ -417,214 +421,6 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signO
     saveAll();
   };
 
-  window.renderAll = function() {
-    renderFilters();
-    var list = document.getElementById("taskList");
-    tasks.sort(function(a, b) {
-      var dA = (a.startDate || "9999-12-31") + " " + (a.time || "23:59");
-      var dB = (b.startDate || "9999-12-31") + " " + (b.time || "23:59");
-      return dA.localeCompare(dB);
-    });
-    var filtered = tasks.filter(function(t) {
-      if (activeFilter === "Kaikki") return true;
-      return (t.who || "").trim() === activeFilter;
-    });
-    var todo = filtered.filter(function(t) { return !t.done; });
-    var done = filtered.filter(function(t) { return t.done; });
-    document.getElementById("tabTodo").textContent = "Tekemättömät (" + todo.length + ")";
-    document.getElementById("tabDone").textContent = "Kuitatut työt (" + done.length + ")";
-    var items = window.activeTab === "todo" ? todo : done;
-    list.innerHTML = "";
-    if (items.length === 0) {
-      list.innerHTML = "<p style='text-align:center;color:#6c757d;margin-top:40px;'>" + (window.activeTab === "todo" ? "Ei tekemättömiä töitä 🌿" : "Ei kuitattuja töitä.") + "</p>";
-    } else {
-      items.forEach(function(t) {
-        var idx = tasks.indexOf(t), urg = getUrgency(t), card = document.createElement("div");
-        card.className = "card " + urg.cls;
-        var dt = t.startDate ? "<span class='badge'>📅 " + formatDateFI(t.startDate) + "</span>" : "";
-        var repStr = repeatLabel(t);
-        var repBadge = repStr ? "<span class='badge rep'>" + repStr + "</span>" : "";
-        var dn = t.done && t.doneAt ? "<span class='badge'>✅ " + t.doneAt + "</span>" : "";
-        var meta = document.createElement("div"); meta.className = "badges";
-        meta.innerHTML = urg.badge + dt + "<span class='badge'>🕒 " + (t.time || "") + "</span><span class='badge user'>👤 " + (t.who || "Kaikki") + "</span>" + repBadge + dn;
-        var title = document.createElement("div"); title.className = "card-title"; title.textContent = t.title;
-        card.appendChild(meta); card.appendChild(title);
-        if (t.desc) { var desc = document.createElement("div"); desc.className = "card-desc"; desc.textContent = t.desc; card.appendChild(desc); }
-        var btns = document.createElement("div"); btns.className = "card-buttons";
-        var okBtn = document.createElement("button"); okBtn.type = "button"; okBtn.className = "c-btn btn-ok"; okBtn.textContent = t.done ? "↩️ Palauta" : "✅ Kuittaa tehdyksi";
-        okBtn.onclick = function() {
-          var wasTodo = !t.done;
-          t.done = !t.done;
-          t.doneAt = t.done ? (new Date().toLocaleDateString("fi-FI") + " " + getNow()) : "";
-          if (wasTodo && t.repeat && t.repeat !== "once") {
-            var nextStart = calcNextDate(t);
-            if (nextStart) {
-              tasks.push({
-                title: t.title, desc: t.desc, startDate: nextStart, endDate: t.endDate || "", time: t.time,
-                who: t.who, repeat: t.repeat, weekdays: t.weekdays || [], done: false, doneAt: ""
-              });
-            }
-          }
-          saveAll();
-        };
-        var editBtn = document.createElement("button"); editBtn.type = "button"; editBtn.className = "c-btn btn-edit"; editBtn.textContent = "✏️ Muokkaa";
-        editBtn.onclick = function() {
-          document.getElementById("modalTitle").textContent = "Muokkaa työtä";
-          document.getElementById("editIndex").value = idx;
-          document.getElementById("tTitle").value = t.title;
-          document.getElementById("tDesc").value = t.desc || "";
-          document.getElementById("tStartDate").value = t.startDate || getTodayISO();
-          document.getElementById("tEndDate").value = t.endDate || "";
-          document.getElementById("tTime").value = t.time || "17:00";
-          document.getElementById("tWho").value = t.who || "";
-          document.getElementById("tRepeat").value = t.repeat || "once";
-          document.getElementById("wdBox").style.display = t.repeat === "weekdays" ? "block" : "none";
-          document.querySelectorAll(".wd-chk").forEach(function(c) { c.checked = (t.weekdays || []).indexOf(Number(c.value)) !== -1; });
-          renderQuickNames();
-          document.getElementById("modalAdd").classList.add("open");
-        };
-        var delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "c-btn btn-del"; delBtn.textContent = "🗑️";
-        delBtn.onclick = function() { if (confirm("Poistetaanko työ?")) { tasks.splice(idx, 1); saveAll(); } };
-        btns.appendChild(okBtn); btns.appendChild(editBtn); btns.appendChild(delBtn); card.appendChild(btns); list.appendChild(card);
-  function getUniqueNames() {
-    var names = ["Kaikki"];
-    tasks.forEach(function(t) {
-      var w = (t.who || "").trim();
-      if (w && names.indexOf(w) === -1) names.push(w);
-    });
-    return names;
-  }
-
-  function renderFilters() {
-    var bar = document.getElementById("filterBar");
-    var names = getUniqueNames();
-    if (names.indexOf(activeFilter) === -1) activeFilter = "Kaikki";
-    bar.innerHTML = "";
-    if (names.length <= 1) return;
-    names.forEach(function(name) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = activeFilter === name ? "filter-pill active" : "filter-pill";
-      btn.textContent = (name === "Kaikki" ? "👥 Kaikki" : "👤 " + name);
-      btn.onclick = function() { activeFilter = name; renderAll(); };
-      bar.appendChild(btn);
-    });
-  }
-
-  function renderQuickNames() {
-    var box = document.getElementById("quickNamesBox");
-    var names = getUniqueNames();
-    box.innerHTML = "";
-    names.forEach(function(name) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "q-name-btn";
-      btn.textContent = name;
-      btn.onclick = function() { document.getElementById("tWho").value = (name === "Kaikki" ? "" : name); };
-      box.appendChild(btn);
-    });
-  }
-
-  window.avaaLisays = function() {
-    document.getElementById("modalTitle").textContent = "Lisää uusi työ";
-    document.getElementById("editIndex").value = "";
-    document.getElementById("tTitle").value = "";
-    document.getElementById("tDesc").value = "";
-    document.getElementById("tStartDate").value = getTodayISO();
-    document.getElementById("tEndDate").value = "";
-    document.getElementById("tTime").value = "17:00";
-    document.getElementById("tWho").value = "";
-    document.getElementById("tRepeat").value = "once";
-    document.getElementById("wdBox").style.display = "none";
-    document.querySelectorAll(".wd-chk").forEach(function(c) { c.checked = false; });
-    renderQuickNames();
-    document.getElementById("modalAdd").classList.add("open");
-  };
-
-  async function syncFromCloud(firstLoad) {
-    if (!auth.currentUser) return;
-    currentToken = await auth.currentUser.getIdToken();
-    fetch(BASE_URL + "?auth=" + currentToken).then(function(r) { return r.json(); }).then(function(data) {
-      if (data && data.error) return;
-      document.getElementById("syncStatus").textContent = "Talouden työlista (v10.0 • Pilvi OK)";
-      if (data && Array.isArray(data)) {
-        var jsonStr = JSON.stringify(data);
-        if (jsonStr !== lastJson) {
-          lastJson = jsonStr;
-          tasks = data;
-          localStorage.setItem("choreV8", jsonStr);
-          renderAll();
-        }
-      } else if (firstLoad && tasks.length > 0) {
-        saveAll();
-      }
-    }).catch(function() {
-      document.getElementById("syncStatus").textContent = "Talouden työlista (v10.0 • Paikallinen)";
-    });
-  }
-
-  function initApp() {
-    if ("Notification" in window && Notification.permission === "granted") {
-      document.getElementById("notifBtn").textContent = "🔔 Päällä";
-    }
-    try {
-      var s = localStorage.getItem("choreV8");
-      tasks = s ? JSON.parse(s) : [];
-      lastJson = JSON.stringify(tasks);
-    } catch (e) { tasks = []; }
-    renderAll();
-    syncFromCloud(true);
-  }
-
-  async function saveAll() {
-    var jsonStr = JSON.stringify(tasks);
-    lastJson = jsonStr;
-    try { localStorage.setItem("choreV8", jsonStr); } catch (e) {}
-    renderAll();
-    if (!auth.currentUser) return;
-    currentToken = await auth.currentUser.getIdToken();
-    fetch(BASE_URL + "?auth=" + currentToken, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: jsonStr
-    }).then(function() {
-      document.getElementById("syncStatus").textContent = "Talouden työlista (v10.0 • Tallennettu)";
-    }).catch(function() {
-      document.getElementById("syncStatus").textContent = "Talouden työlista (v10.0 • Paikallinen)";
-    });
-  }
-
-  window.tallenna = function() {
-    var title = document.getElementById("tTitle").value.trim();
-    if (!title) { alert("Anna työlle nimi!"); return; }
-    var sd = document.getElementById("tStartDate").value;
-    var ed = document.getElementById("tEndDate").value;
-    if (sd && ed && ed < sd) { alert("Lopetuspäivä ei voi olla ennen aloituspäivää!"); return; }
-    var rep = document.getElementById("tRepeat").value;
-    var wds = [];
-    if (rep === "weekdays") {
-      document.querySelectorAll(".wd-chk:checked").forEach(function(c) { wds.push(Number(c.value)); });
-      if (wds.length === 0) { alert("Valitse vähintään yksi viikonpäivä!"); return; }
-    }
-    var idx = document.getElementById("editIndex").value;
-    var ex = idx !== "" ? tasks[Number(idx)] : null;
-    var obj = {
-      title: title,
-      desc: document.getElementById("tDesc").value.trim(),
-      startDate: sd,
-      endDate: ed,
-      time: document.getElementById("tTime").value,
-      who: document.getElementById("tWho").value.trim(),
-      repeat: rep,
-      weekdays: wds,
-      done: ex ? ex.done : false,
-      doneAt: ex ? ex.doneAt : ""
-    };
-    if (idx !== "") tasks[Number(idx)] = obj;
-    else tasks.push(obj);
-    document.getElementById("modalAdd").classList.remove("open");
-    saveAll();
-  };
   window.renderAll = function() {
     renderFilters();
     var list = document.getElementById("taskList");
@@ -719,8 +515,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signO
       renderAll();
     }
   }, 5000);
-}
 </script>
 </body>
 </html>
-
+  

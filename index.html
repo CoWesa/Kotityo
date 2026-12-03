@@ -271,7 +271,7 @@ input,select{width:100%;padding:10px;border:1px solid #ced4da;border-radius:8px;
     var base = "";
     if (t.repeat === "weekdays" && t.weekdays) {
       var names = ["Su", "Ma", "Ti", "Ke", "To", "Pe", "La"];
-      var order =;
+      var order = new Array(1, 2, 3, 4, 5, 6, 0);
       var chosen = order.filter(function(d) { return t.weekdays.indexOf(d) !== -1; }).map(function(d) { return names[d]; });
       base = "📍 " + chosen.join(", ");
     } else { base = map[t.repeat] || ""; }
